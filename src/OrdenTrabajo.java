@@ -2,7 +2,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-public class OrdenTrabajo {
+public class OrdenTrabajo implements Facturable {
     private String numeroOrden;
     private String cliente;
     private List<LineaOrden> lineas;
@@ -14,14 +14,34 @@ public class OrdenTrabajo {
     }
 
     public void agregarServicio(Facturable servicio, int cantidad) {
-        // TODO 3 (Issue #3): Aplicar COMPOSICION creando internamente new LineaOrden(servicio, cantidad)
-        // y agregandolo a 'lineas' unicamente cuando servicio != null y cantidad > 0.
+        if (servicio == null || cantidad <= 0) {
+            return;
+        }
+        lineas.add(new LineaOrden(servicio, cantidad));
     }
 
     public double calcularTotal() {
-        // TODO 3 (Issue #3): Recorrer la lista 'lineas' y acumular linea.calcularSubtotal() de forma polimorfica.
-        return 0.0;
+        double total = 0.0;
+        for (LineaOrden linea : lineas) {
+            if (linea != null) {
+                total += linea.calcularSubtotal();
+            }
+        }
+        return total;
     }
+
+    @Override
+    public double calcularCosto() {
+        return calcularTotal();
+    }
+
+    @Override
+    public String obtenerResumen() {
+        return "Orden " + numeroOrden + " | Cliente: " + cliente
+                + " | Lineas: " + lineas.size()
+                + " | Total: $" + String.format(Locale.US, "%.2f", calcularTotal());
+    }
+    
 
     public void mostrarOrden() {
         System.out.println("Orden " + numeroOrden + " | Cliente: " + cliente + " | Lineas: " + lineas.size());
